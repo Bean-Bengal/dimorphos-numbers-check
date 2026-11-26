@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dimorphos Numbers Check</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:sans-serif;margin:0;padding:12px;max-width:700px;margin:auto;background:#faf6ee;color:#222}
+h1{font-size:1.3em}
+.banner{padding:12px;border-radius:8px;font-weight:bold;margin:10px 0;color:#fff}
+.pass{background:#2e7d32}.fail{background:#b3261e}
+.fig{background:#fff;border:1px solid #ddd;border-radius:8px;padding:10px;margin:8px 0}
+.fig b{font-size:1.2em}
+.ok{color:#2e7d32}.unk{color:#a65e00}.bad{color:#b3261e;font-weight:bold}
+p.note{font-size:.9em;color:#555}
+</style></head><body>
+<script data-bean-store>(function(){if(typeof location!=='undefined'&&location&&location.protocol==='about:'&&typeof document!=='undefined'&&document.addEventListener){document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href^="#"]');if(!a||a.target==='_blank')return;e.preventDefault();try{location.hash=a.getAttribute('href')}catch(x){}},true)}if(typeof window==='undefined')return;try{window.localStorage.getItem('x');return}catch(e){}var d=Object.assign({},window.__BEAN_SAVED||{});function post(){try{parent.postMessage({type:'bean-store',data:d},'*')}catch(e){}}var ls={getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[k]=String(v);post()},removeItem:function(k){delete d[k];post()},clear:function(){d={};post()},key:function(i){return Object.keys(d)[i]||null}};Object.defineProperty(ls,'length',{get:function(){return Object.keys(d).length}});try{Object.defineProperty(window,'localStorage',{value:ls,configurable:true})}catch(e){}})();</script>
+<h1>Dimorphos size numbers</h1>
+<p class="note">Each figure, where it came from, and whether it matches the answer I wrote down.</p>
+<div id="b1"></div>
+<div id="list"></div>
+<h2>Broken copy</h2>
+<p class="note">Same checker, same answers, but one number is wrong on purpose. This one should say FAIL.</p>
+<div id="b2"></div>
+<script>
+var ANSWERS={mean:151,planning:160,crater:20,hubble:49};
+var REAL=[
+{id:"mean",label:"Mean diameter after DART",value:151,source:"DART approach images, shape model, Daly et al. 2023 (Nature). About 151 m across, give or take 5.",sure:true},
+{id:"planning",label:"Size before DART",value:160,source:"Pre-impact estimate from ground radar and lightcurve work, about 160 m.",sure:true},
+{id:"crater",label:"Crater",value:20,source:"Source not found yet. I wrote it down but can't say where from.",sure:false},
+{id:"hubble",label:"2023 Hubble circle",value:49,source:"Source not found yet. Need to find the Hubble release it came from.",sure:false}
+];
+function check(figs,answers){
+  var errs=[];
+  Object.keys(answers).forEach(function(k){
+    var f=figs.filter(function(x){return x.id===k})[0];
+    if(!f)errs.push(k+" missing");
+    else if(f.value!==answers[k])errs.push(f.label+": "+f.value+" m, expected "+answers[k]+" m");
+    else if(!f.source)errs.push(f.label+": no source");
+  });
+  return errs;
+}
+function banner(el,errs){
+  el.className="banner "+(errs.length?"fail":"pass");
+  el.textContent=errs.length?"FAIL: "+errs.join("; "):"PASS: all "+Object.keys(ANSWERS).length+" figures match";
+}
+var BROKEN=REAL.map(function(f){return {id:f.id,label:f.label,value:f.id==="mean"?115:f.value,source:f.source,sure:f.sure}});
+var list=document.getElementById("list");
+REAL.forEach(function(f){
+  var d=document.createElement("div");d.className="fig";
+  d.innerHTML="<b>"+f.value+" m</b> "+f.label+"<br>"+f.source+"<br><span class='"+(f.sure?"ok":"unk")+"'>"+(f.sure?"source confirmed":"source unconfirmed")+"</span>";
+  list.appendChild(d);
+});
+var r=check(REAL,ANSWERS),br=check(BROKEN,ANSWERS);
+banner(document.getElementById("b1"),r);
+banner(document.getElementById("b2"),br);
+var t=document.createElement("p");t.className="note";
+t.innerHTML=(br.length>0&&r.length===0)?"<span class='ok'>Checker works: real copy passes, broken copy rejected.</span>":"<span class='bad'>Checker is not trustworthy.</span>";
+document.body.appendChild(t);
+</script>
+</body></html>
